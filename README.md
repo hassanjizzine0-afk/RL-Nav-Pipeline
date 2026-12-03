@@ -242,4 +242,8 @@ rviz2
 ```bash
 ros2 run nav2_map_server map_saver_cli -f ~/my_map
 ```
+## restart все
+
+```bash
+pkill -f gazebo && pkill -f gz && pkill -f ros2 && pkill -f rviz2
 ```
