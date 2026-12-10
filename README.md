@@ -70,13 +70,22 @@ RL-Nav-Pipeline/
 ###  Поток данных (data flow)
 
 ```text
-[Лидар /scan] ──┐
-                ├──► NavBotEnv (Gymnasium) ──► PPO (нейросеть)
-[Одометрия /odom]┘         │                        │
-                           │   reward = f(goal,     │ action
-                           │   collision, progress) │ (v, ω)
-                           ▼                        ▼
-                    [TensorBoard]            [/cmd_vel] ──► Gazebo
+[Gazebo] (Физика)
+   │ 1. Публикует: лидар и одометрию
+   ▼
+[ROS 2 топики] (/scan, /odom)
+   │ 2. Читает
+   ▼
+[Среда - Gymnasium] ──(3. Формирует массив чисел)──► [PPO - Нейросеть]
+   ▲                                                        │
+   │ 6. Считает Награду (Reward)                            │ 4. Выдает действие (v, w)
+   │                                                        ▼
+   │                                             [Среда - Gymnasium]
+   │                                                        │ 5. Отправляет команду в /cmd_vel
+   │                                                        ▼
+[Gazebo] (Крутит колеса) ◄──────────────────────────── [ROS 2 топики] 
+                                                            │
+                                                   (мост ros_gz_bridge переводит в команду для Gazebo)
 ```
 
 ###  Три терминала (запуск)
